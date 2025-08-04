@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HTML Lesson - LearnCode</title>
+  <link rel="stylesheet" href="dashboard.css" />
+  <style>
+    /* Checkpoint style, matching backend lessons */
+    .checkpoint-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2rem;
+    }
+    .checkpoint-progress {
+      margin: 1.5rem 0;
+      text-align: center;
+      color: #8e2de2;
+      font-weight: bold;
+    }
+    .checkpoint-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .checkpoint-list button {
+      background: #232323;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 0.4rem 1rem;
+      cursor: pointer;
+      font-size: 1rem;
+      user-select: none;
+    }
+    .checkpoint-list button.active {
+      background: #4a00e0;
+      font-weight: bold;
+    }
+    .checkpoint-list button.completed {
+      background: #1f4287;
+      color: #a3daff;
+    }
+    .checkpoint-nav button {
+      background: linear-gradient(90deg, #8e2de2, #4a00e0);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.7rem 2.2rem;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(74,0,224,0.08);
+      transition: background 0.2s, transform 0.2s;
+      margin: 0 0.5rem;
+      user-select: none;
+    }
+    .checkpoint-nav button:disabled {
+      background: #232323;
+      color: #888;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+    .checkpoint-nav button:hover:not(:disabled) {
+      background: linear-gradient(90deg, #4a00e0, #8e2de2);
+      transform: translateY(-2px) scale(1.04);
+    }
+    pre {
+      background: #121212;
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      color: #a3daff;
+      font-size: 0.9rem;
+    }
+    code {
+      font-family: 'Fira Code', monospace, monospace;
+    }
+  </style>
+</head>
+<body>
+  <header class="dashboard-header">
+    <div class="username" id="dashboard-username"></div>
+    <div class="site-name">LearnCode</div>
+  </header>
+  <main class="dashboard-main">
+    <h2>HTML Course</h2>
+    <div class="checkpoint-progress" id="checkpoint-progress"></div>
+    <div class="checkpoint-list" id="checkpoint-list"></div>
+    <div id="checkpoint-content"></div>
+    <div class="checkpoint-nav">
+      <button id="prev-checkpoint">Previous</button>
+      <button id="next-checkpoint">Next</button>
+    </div>
+  </main>
+  <script>
+    // User/session check
+    const user = JSON.parse(localStorage.getItem('currentUser')) || {};
+    document.getElementById('dashboard-username').textContent = user.username || '';
+    if (!user.username || user.path !== 'frontend') window.location.href = 'dashboard.html';
+
+    // HTML lesson checkpoints with your content split into clear lessons
+    const checkpoints = [
+      {
+        title: 'Introduction to HTML',
+        content: `
+          <p>HTML (HyperText Markup Language) is the standard markup language for creating web pages. It describes the structure of a web page using elements represented by tags.</p>
+          <ul>
+            <li>HTML files use the <code>.html</code> extension.</li>
+            <li>Browsers read HTML to display web pages.</li>
+            <li>HTML is the foundation of all web content.</li>
+          </ul>`
+      },
+      {
+        title: 'Paragraphs and Text',
+        content: `
+          <p>Paragraphs are defined with the <code>&lt;p&gt;</code> tag. Text can be styled with tags like <code>&lt;strong&gt;</code> (bold), <code>&lt;em&gt;</code> (italic), and <code>&lt;br&gt;</code> (line break).</p>
+          <pre><code>&lt;p&gt;This is a paragraph.&lt;/p&gt;
+&lt;p&gt;This is &lt;strong&gt;bold&lt;/strong&gt; and &lt;em&gt;italic&lt;/em&gt; text.&lt;/p&gt;
+&lt;p&gt;Line one.&lt;br&gt;Line two.&lt;/p&gt;</code></pre>`
+      },
+      {
+        title: 'Headings',
+        content: `
+          <p>HTML provides six levels of headings, from <code>&lt;h1&gt;</code> (most important) to <code>&lt;h6&gt;</code> (least important).</p>
+          <pre><code>&lt;h1&gt;Main Title&lt;/h1&gt;
+&lt;h2&gt;Section Title&lt;/h2&gt;
+&lt;h3&gt;Subsection&lt;/h3&gt;</code></pre>`
+      },
+      {
+        title: 'Links and Images',
+        content: `
+          <p>Links are created with the <code>&lt;a&gt;</code> tag. Images use the <code>&lt;img&gt;</code> tag.</p>
+          <pre><code>&lt;a href="https://www.example.com"&gt;Visit Example&lt;/a&gt;
+&lt;img src="image.jpg" alt="Description"&gt;</code></pre>
+          <ul>
+            <li><code>href</code> attribute specifies the link destination.</li>
+            <li><code>src</code> is the image file, <code>alt</code> is alternative text.</li>
+          </ul>`
+      },
+      {
+        title: 'Lists',
+        content: `
+          <p>HTML supports ordered (<code>&lt;ol&gt;</code>) and unordered (<code>&lt;ul&gt;</code>) lists. List items use <code>&lt;li&gt;</code>.</p>
+          <pre><code>&lt;ul&gt;
+  &lt;li&gt;Item 1&lt;/li&gt;
+  &lt;li&gt;Item 2&lt;/li&gt;
+&lt;/ul&gt;
+&lt;ol&gt;
+  &lt;li&gt;First&lt;/li&gt;
+  &lt;li&gt;Second&lt;/li&gt;
+&lt;/ol&gt;</code></pre>`
+      },
+      {
+        title: 'Tables',
+        content: `
+          <p>Tables organize data in rows and columns using <code>&lt;table&gt;</code>, <code>&lt;tr&gt;</code> (row), <code>&lt;th&gt;</code> (header cell), and <code>&lt;td&gt;</code> (data cell).</p>
+          <pre><code>&lt;table&gt;
+  &lt;tr&gt;
+    &lt;th&gt;Name&lt;/th&gt;
+    &lt;th&gt;Age&lt;/th&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td&gt;Alice&lt;/td&gt;
+    &lt;td&gt;24&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</code></pre>`
+      },
+      {
+        title: 'Forms',
+        content: `
+          <p>Forms collect user input. Use <code>&lt;form&gt;</code>, <code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code>, <code>&lt;button&gt;</code>, etc.</p>
+          <pre><code>&lt;form&gt;
+  &lt;input type="text" name="username"&gt;
+  &lt;input type="email" name="email"&gt;
+  &lt;button type="submit"&gt;Submit&lt;/button&gt;
+&lt;/form&gt;</code></pre>`
+      },
+      {
+        title: 'Semantic HTML',
+        content: `
+          <p>Semantic elements describe their meaning: <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code>, <code>&lt;footer&gt;</code>, etc.</p>
+          <pre><code>&lt;header&gt;Site Header&lt;/header&gt;
+&lt;nav&gt;Navigation&lt;/nav&gt;
+&lt;main&gt;Main Content&lt;/main&gt;
+&lt;footer&gt;Footer&lt;/footer&gt;</code></pre>`
+      },
+      {
+        title: 'HTML5 Features',
+        content: `
+          <p>HTML5 introduced new elements and APIs: <code>&lt;video&gt;</code>, <code>&lt;audio&gt;</code>, <code>&lt;canvas&gt;</code>, <code>&lt;input type="date"&gt;</code>, localStorage, and more.</p>
+          <pre><code>&lt;video src="movie.mp4" controls&gt;&lt;/video&gt;
+&lt;input type="date"&gt;</code></pre>`
+      },
+      {
+        title: 'Best Practices & Accessibility',
+        content: `
+          <p>Write clean, semantic HTML. Use <code>alt</code> text for images, label form fields, and ensure your site is accessible to all users.</p>
+          <ul>
+            <li>Use semantic tags for structure.</li>
+            <li>Test with screen readers.</li>
+            <li>Validate your HTML.</li>
+          </ul>`
+      }
+    ];
+
+    // Progress tracking key for frontend/html
+    const progressKey = 'htmlCheckpoint';
+    let checkpoint = parseInt(localStorage.getItem(progressKey) || '0', 10);
+
+    function saveCheckpoint(val) {
+      checkpoint = val;
+      localStorage.setItem(progressKey, checkpoint);
+      if (checkpoint >= checkpoints.length) {
+        // Update user's currentLesson to 1 (HTML done)
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const idx = users.findIndex(u => u.email === user.email);
+        if (idx !== -1) {
+          users[idx].progress.currentLesson = Math.max(users[idx].progress.currentLesson, 1);
+          localStorage.setItem('users', JSON.stringify(users));
+          localStorage.setItem('currentUser', JSON.stringify(users[idx]));
+        }
+        window.location.href = 'dashboard.html';
+      }
+    }
+
+    function renderCheckpointList() {
+      const list = document.getElementById('checkpoint-list');
+      list.innerHTML = '';
+      checkpoints.forEach((cp, idx) => {
+        const btn = document.createElement('button');
+        btn.textContent = idx + 1;
+        if (idx === checkpoint) btn.classList.add('active');
+        if (idx < checkpoint) btn.classList.add('completed');
+        btn.disabled = idx > checkpoint;
+        btn.addEventListener('click', () => { showCheckpoint(idx); });
+        list.appendChild(btn);
+      });
+    }
+
+    function showCheckpoint(idx) {
+      checkpoint = idx;
+      localStorage.setItem(progressKey, checkpoint);
+      renderCheckpointList();
+      document.getElementById('checkpoint-progress').textContent = `Checkpoint ${idx + 1} of ${checkpoints.length}`;
+      document.getElementById('checkpoint-content').innerHTML = `<h3>${checkpoints[idx].title}</h3>${checkpoints[idx].content}`;
+      document.getElementById('prev-checkpoint').disabled = idx === 0;
+      document.getElementById('next-checkpoint').textContent = (idx === checkpoints.length - 1) ? 'Finish' : 'Next';
+    }
+
+    document.getElementById('prev-checkpoint').addEventListener('click', () => {
+      if (checkpoint > 0) showCheckpoint(checkpoint - 1);
+    });
+    document.getElementById('next-checkpoint').addEventListener('click', () => {
+      if (checkpoint < checkpoints.length - 1) {
+        showCheckpoint(checkpoint + 1);
+      } else {
+        saveCheckpoint(checkpoints.length);
+      }
+    });
+
+    // Initial render
+    renderCheckpointList();
+    showCheckpoint(checkpoint);
+  </script>
+</body>
+</html>

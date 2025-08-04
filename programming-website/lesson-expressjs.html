@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Learn Express.js - LearnCode</title>
+  <link rel="stylesheet" href="dashboard.css" />
+  <style>
+    .checkpoint-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2rem;
+    }
+    .checkpoint-progress {
+      margin: 1.5rem 0;
+      text-align: center;
+      color: #8e2de2;
+      font-weight: bold;
+    }
+    .checkpoint-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .checkpoint-list button {
+      background: #232323;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 0.4rem 1rem;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .checkpoint-list button.active {
+      background: #4a00e0;
+      color: #fff;
+      font-weight: bold;
+    }
+    .checkpoint-list button.completed {
+      background: #1f4287;
+      color: #a3daff;
+    }
+    .checkpoint-nav button {
+      background: linear-gradient(90deg, #8e2de2, #4a00e0);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.7rem 2.2rem;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(74,0,224,0.08);
+      transition: background 0.2s, transform 0.2s;
+      margin: 0 0.5rem;
+    }
+    .checkpoint-nav button:disabled {
+      background: #232323;
+      color: #888;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+    .checkpoint-nav button:hover:not(:disabled) {
+      background: linear-gradient(90deg, #4a00e0, #8e2de2);
+      transform: translateY(-2px) scale(1.04);
+    }
+    pre {
+      background: #1f1f1f;
+      color: #a3daff;
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.95rem;
+    }
+    a {
+      color: #8e2de2;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header class="dashboard-header">
+    <div class="username" id="dashboard-username"></div>
+    <div class="site-name">LearnCode</div>
+  </header>
+  <main class="dashboard-main">
+    <h2>Express.js Course</h2>
+    <div class="checkpoint-progress" id="checkpoint-progress"></div>
+    <div class="checkpoint-list" id="checkpoint-list"></div>
+    <div id="checkpoint-content"></div>
+    <div class="checkpoint-nav">
+      <button id="prev-checkpoint">Previous</button>
+      <button id="next-checkpoint">Next</button>
+    </div>
+  </main>
+
+  <script>
+    // User/session check
+    const user = JSON.parse(localStorage.getItem('currentUser')) || {};
+    document.getElementById('dashboard-username').textContent = user.username || '';
+    if (!user.username || user.path !== 'backend') window.location.href = 'dashboard.html';
+
+    const checkpoints = [
+      {
+        title: "What is Express.js?",
+        content: `<p>Express.js is a minimal and flexible Node.js web application framework that provides a robust set of features to develop web and mobile applications.</p>
+                  <p>It simplifies building server-side applications and APIs by handling routing, middleware, and HTTP requests.</p>`
+      },
+      {
+        title: "Installing Express",
+        content: `<p>To install Express in your Node.js project, run:</p>
+                  <pre><code>npm init -y
+npm install express</code></pre>
+                  <p>This installs Express and creates a <code>package.json</code> file.</p>`
+      },
+      {
+        title: "Creating a Basic Server",
+        content: `<p>Here's how to create a simple Express server:</p>
+                  <pre><code>const express = require('express');
+const app = express();
+
+app.get('/', (req, res) => {
+  res.send('Hello, Express!');
+});
+
+app.listen(3000, () => {
+  console.log('Server is running on http://localhost:3000');
+});</code></pre>`
+      },
+      {
+        title: "Routing Basics",
+        content: `<p>Express handles different routes using HTTP methods:</p>
+                  <pre><code>app.get('/about', (req, res) => {
+  res.send('About Page');
+});
+
+app.post('/submit', (req, res) => {
+  res.send('Form submitted!');
+});</code></pre>`
+      },
+      {
+        title: "Using Middleware",
+        content: `<p>Middleware functions process requests before your route handlers.</p>
+                  <p>Example: Logging every request:</p>
+                  <pre><code>app.use((req, res, next) => {
+  console.log(\`\${req.method} \${req.url}\`);
+  next();
+});</code></pre>`
+      },
+      {
+        title: "Serving Static Files",
+        content: `<p>Serve static files like images, CSS, and JS from a folder:</p>
+                  <pre><code>app.use(express.static('public'));</code></pre>
+                  <p>This makes files inside <code>public</code> accessible via the browser.</p>`
+      },
+      {
+        title: "Handling JSON Data",
+        content: `<p>Express can parse JSON request bodies using built-in middleware:</p>
+                  <pre><code>app.use(express.json());
+
+app.post('/api/data', (req, res) => {
+  console.log(req.body);
+  res.send('Data received');
+});</code></pre>`
+      },
+      {
+        title: "Route Parameters",
+        content: `<p>Capture dynamic values from URLs:</p>
+                  <pre><code>app.get('/users/:id', (req, res) => {
+  res.send(\`User ID: \${req.params.id}\`);
+});</code></pre>`
+      },
+      {
+        title: "Error Handling Middleware",
+        content: `<p>Handle errors centrally:</p>
+                  <pre><code>app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).send('Something broke!');
+});</code></pre>`
+      },
+      {
+        title: "Next Steps",
+        content: `<p>You have covered the basics of Express.js.</p>
+                  <p>Next, practice building APIs, connecting databases, and using advanced middleware.</p>`
+      }
+    ];
+
+    const progressKey = 'expressCheckpoint';
+    let checkpoint = parseInt(localStorage.getItem(progressKey) || '0', 10);
+
+    function saveCheckpoint(val) {
+      checkpoint = val;
+      localStorage.setItem(progressKey, checkpoint);
+      if (checkpoint >= checkpoints.length) {
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const idx = users.findIndex(u => u.email === user.email);
+        if (idx !== -1) {
+          users[idx].progress.currentLesson = Math.max(users[idx].progress.currentLesson, 3);
+          localStorage.setItem('users', JSON.stringify(users));
+          localStorage.setItem('currentUser', JSON.stringify(users[idx]));
+        }
+        window.location.href = 'dashboard.html';
+      }
+    }
+
+    function renderCheckpointList() {
+      const list = document.getElementById('checkpoint-list');
+      list.innerHTML = '';
+      checkpoints.forEach((cp, idx) => {
+        const btn = document.createElement('button');
+        btn.textContent = idx + 1;
+        if (idx === checkpoint) btn.classList.add('active');
+        if (idx < checkpoint) btn.classList.add('completed');
+        btn.disabled = idx > checkpoint;
+        btn.addEventListener('click', () => { showCheckpoint(idx); });
+        list.appendChild(btn);
+      });
+    }
+
+    function showCheckpoint(idx) {
+      checkpoint = idx;
+      localStorage.setItem(progressKey, checkpoint);
+      renderCheckpointList();
+      document.getElementById('checkpoint-progress').textContent = `Checkpoint ${idx + 1} of ${checkpoints.length}`;
+      document.getElementById('checkpoint-content').innerHTML = `<h3>${checkpoints[idx].title}</h3>${checkpoints[idx].content}`;
+      document.getElementById('prev-checkpoint').disabled = idx === 0;
+      document.getElementById('next-checkpoint').textContent = (idx === checkpoints.length - 1) ? 'Finish' : 'Next';
+    }
+
+    document.getElementById('prev-checkpoint').addEventListener('click', () => {
+      if (checkpoint > 0) showCheckpoint(checkpoint - 1);
+    });
+
+    document.getElementById('next-checkpoint').addEventListener('click', () => {
+      if (checkpoint < checkpoints.length - 1) {
+        showCheckpoint(checkpoint + 1);
+      } else {
+        saveCheckpoint(checkpoints.length);
+      }
+    });
+
+    renderCheckpointList();
+    showCheckpoint(checkpoint);
+  </script>
+</body>
+</html>

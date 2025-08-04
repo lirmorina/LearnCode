@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>React.js Lesson - LearnCode</title>
+  <link rel="stylesheet" href="dashboard.css" />
+  <style>
+    body {
+      background: #121212;
+      color: #eee;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    header.dashboard-header {
+      background: #1b1b1b;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 1.2rem;
+      box-shadow: 0 2px 6px rgba(74,0,224,0.5);
+    }
+    .site-name {
+      color: #8e2de2;
+      font-weight: 900;
+      font-size: 1.5rem;
+      user-select: none;
+    }
+    main.dashboard-main {
+      flex-grow: 1;
+      max-width: 900px;
+      margin: 2rem auto;
+      background: #181818;
+      border-radius: 10px;
+      padding: 2rem;
+      box-shadow: 0 10px 40px rgba(74,0,224,0.3);
+    }
+    h2 {
+      margin-bottom: 1.5rem;
+      color: #8e2de2;
+      font-weight: 800;
+      font-size: 2rem;
+      text-align: center;
+      user-select: none;
+    }
+    .checkpoint-progress {
+      margin: 1rem 0 2rem;
+      font-weight: 700;
+      text-align: center;
+      color: #b266ff;
+      font-size: 1.1rem;
+    }
+    .checkpoint-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .checkpoint-list button {
+      background: #232323;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.5rem 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 1.05rem;
+      transition: background 0.3s ease;
+      user-select: none;
+      box-shadow: 0 2px 6px rgba(74,0,224,0.2);
+    }
+    .checkpoint-list button.active {
+      background: #4a00e0;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 0 15px #8e2de2;
+    }
+    .checkpoint-list button.completed {
+      background: #1f4287;
+      color: #a3daff;
+      box-shadow: none;
+    }
+    .checkpoint-list button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      background: #111;
+      box-shadow: none;
+    }
+    .checkpoint-nav {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 3rem;
+    }
+    .checkpoint-nav button {
+      background: linear-gradient(90deg, #8e2de2, #4a00e0);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.8rem 2.5rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(74,0,224,0.5);
+      user-select: none;
+      transition: background 0.3s ease, transform 0.3s ease;
+      min-width: 110px;
+    }
+    .checkpoint-nav button:disabled {
+      background: #222;
+      color: #666;
+      cursor: not-allowed;
+      box-shadow: none;
+      opacity: 0.6;
+      transform: none !important;
+    }
+    .checkpoint-nav button:hover:not(:disabled) {
+      background: linear-gradient(90deg, #4a00e0, #8e2de2);
+      transform: translateY(-3px) scale(1.05);
+    }
+    #checkpoint-content {
+      background: #222;
+      padding: 1.8rem 2rem;
+      border-radius: 8px;
+      box-shadow: inset 0 0 12px #4a00e0;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #ddd;
+      user-select: text;
+      overflow-wrap: break-word;
+    }
+    #checkpoint-content pre {
+      background: #111;
+      padding: 1rem 1.5rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      box-shadow: 0 0 8px #6f42c1 inset;
+      font-family: 'Fira Mono', monospace, monospace;
+      font-size: 0.9rem;
+      margin: 1rem 0;
+    }
+    #checkpoint-content code {
+      font-family: 'Fira Mono', monospace, monospace;
+      background: #333;
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: #9cdcfe;
+      font-size: 0.9rem;
+    }
+    #checkpoint-content ul {
+      padding-left: 1.2rem;
+      margin: 1rem 0;
+      list-style-type: disc;
+      color: #ccc;
+    }
+    #checkpoint-content p {
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="dashboard-header">
+    <div class="username" id="dashboard-username"></div>
+    <div class="site-name">LearnCode</div>
+  </header>
+  <main class="dashboard-main">
+    <h2>React.js Course</h2>
+    <div class="checkpoint-progress" id="checkpoint-progress"></div>
+    <div class="checkpoint-list" id="checkpoint-list"></div>
+    <div id="checkpoint-content"></div>
+    <div class="checkpoint-nav">
+      <button id="prev-checkpoint">Previous</button>
+      <button id="next-checkpoint">Next</button>
+    </div>
+  </main>
+
+  <script>
+    // User/session check
+    const user = JSON.parse(localStorage.getItem('currentUser')) || {};
+    document.getElementById('dashboard-username').textContent = user.username || '';
+    if (!user.username || user.path !== 'frontend') window.location.href = 'dashboard.html';
+
+    // React.js lesson checkpoints
+    const checkpoints = [
+      { title: 'Introduction to React.js', content: `<p>React.js is a JavaScript library for building user interfaces. It uses components to create reusable UI elements.</p><ul><li>Created by Facebook.</li><li>Component-based architecture.</li></ul>` },
+      { title: 'Components', content: `<p>Components are the building blocks of React apps. They can be functional or class-based.</p><pre><code>function Welcome() {
+  return &lt;h1&gt;Hello!&lt;/h1&gt;;
+}</code></pre>` },
+      { title: 'JSX', content: `<p>JSX is a syntax extension for JavaScript that looks like HTML. It is used to describe UI in React.</p><pre><code>const element = &lt;h1&gt;Hello, world!&lt;/h1&gt;;</code></pre>` },
+      { title: 'Props', content: `<p>Props are inputs to components. They are passed as attributes.</p><pre><code>function Welcome(props) {
+  return &lt;h1&gt;Hello, {props.name}!&lt;/h1&gt;;
+}</code></pre>` },
+      { title: 'State', content: `<p>State is data managed within a component. Use <code>useState</code> in functional components.</p><pre><code>const [count, setCount] = useState(0);</code></pre>` },
+      { title: 'Events', content: `<p>Handle user actions with event handlers.</p><pre><code>&lt;button onClick={() =&gt; alert('Clicked!')}&gt;Click Me&lt;/button&gt;</code></pre>` },
+      { title: 'Lists and Keys', content: `<p>Render lists with <code>map</code> and use <code>key</code> props.</p><pre><code>const items = ['A', 'B', 'C'];
+&lt;ul&gt;{items.map(i =&gt; &lt;li key={i}&gt;{i}&lt;/li&gt;)}&lt;/ul&gt;</code></pre>` },
+      { title: 'Forms', content: `<p>Handle form input with controlled components.</p><pre><code>const [value, setValue] = useState('');
+&lt;input value={value} onChange={e =&gt; setValue(e.target.value)} /&gt;</code></pre>` },
+      { title: 'Lifecycle Methods', content: `<p>Class components have lifecycle methods. Functional components use hooks like <code>useEffect</code>.</p><pre><code>useEffect(() =&gt; {
+  // runs after render
+}, []);</code></pre>` },
+      { title: 'Hooks', content: `<p>Hooks let you use state and other features in functional components. Common hooks: <code>useState</code>, <code>useEffect</code>, <code>useContext</code>.</p>` },
+      { title: 'Routing', content: `<p>Use <code>react-router</code> for navigation between pages.</p><pre><code>import { BrowserRouter, Route } from 'react-router-dom';</code></pre>` },
+      { title: 'Best Practices', content: `<ul><li>Keep components small and focused.</li><li>Use prop types.</li><li>Organize files logically.</li></ul>` }
+    ];
+
+    // Progress tracking
+    const progressKey = 'reactjsCheckpoint';
+    let checkpoint = parseInt(localStorage.getItem(progressKey) || '0', 10);
+    function saveCheckpoint(val) {
+      checkpoint = val;
+      localStorage.setItem(progressKey, checkpoint);
+      // Also update user progress if all checkpoints complete
+      if (checkpoint >= checkpoints.length) {
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const idx = users.findIndex(u => u.email === user.email);
+        if (idx !== -1) {
+          users[idx].progress.currentLesson = Math.max(users[idx].progress.currentLesson, 4);
+          localStorage.setItem('users', JSON.stringify(users));
+          localStorage.setItem('currentUser', JSON.stringify(users[idx]));
+        }
+        window.location.href = 'dashboard.html';
+      }
+    }
+
+    // Render checkpoint navigation
+    function renderCheckpointList() {
+      const list = document.getElementById('checkpoint-list');
+      list.innerHTML = '';
+      checkpoints.forEach((cp, idx) => {
+        const btn = document.createElement('button');
+        btn.textContent = idx + 1;
+        if (idx === checkpoint) btn.classList.add('active');
+        if (idx < checkpoint) btn.classList.add('completed');
+        btn.disabled = idx > checkpoint;
+        btn.addEventListener('click', () => { showCheckpoint(idx); });
+        list.appendChild(btn);
+      });
+    }
+
+    // Render current checkpoint
+    function showCheckpoint(idx) {
+      checkpoint = idx;
+      localStorage.setItem(progressKey, checkpoint);
+      renderCheckpointList();
+      document.getElementById('checkpoint-progress').textContent = `Checkpoint ${idx+1} of ${checkpoints.length}`;
+      document.getElementById('checkpoint-content').innerHTML = `<h3>${checkpoints[idx].title}</h3>${checkpoints[idx].content}`;
+      document.getElementById('prev-checkpoint').disabled = idx === 0;
+      document.getElementById('next-checkpoint').textContent = (idx === checkpoints.length-1) ? 'Finish' : 'Next';
+    }
+
+    // Navigation buttons
+    document.getElementById('prev-checkpoint').addEventListener('click', () => {
+      if (checkpoint > 0) showCheckpoint(checkpoint-1);
+    });
+    document.getElementById('next-checkpoint').addEventListener('click', () => {
+      if (checkpoint < checkpoints.length-1) {
+        showCheckpoint(checkpoint+1);
+      } else {
+        saveCheckpoint(checkpoints.length);
+      }
+    });
+
+    // Initial render
+    renderCheckpointList();
+    showCheckpoint(checkpoint);
+  </script>
+</body>
+</html>

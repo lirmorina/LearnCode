@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Learn MongoDB - LearnCode</title>
+  <link rel="stylesheet" href="dashboard.css" />
+  <style>
+    .checkpoint-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2rem;
+    }
+    .checkpoint-progress {
+      margin: 1.5rem 0;
+      text-align: center;
+      color: #8e2de2;
+      font-weight: bold;
+    }
+    .checkpoint-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .checkpoint-list button {
+      background: #232323;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 0.4rem 1rem;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .checkpoint-list button.active {
+      background: #4a00e0;
+      color: #fff;
+      font-weight: bold;
+    }
+    .checkpoint-list button.completed {
+      background: #1f4287;
+      color: #a3daff;
+    }
+    .checkpoint-nav button {
+      background: linear-gradient(90deg, #8e2de2, #4a00e0);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.7rem 2.2rem;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(74,0,224,0.08);
+      transition: background 0.2s, transform 0.2s;
+      margin: 0 0.5rem;
+    }
+    .checkpoint-nav button:disabled {
+      background: #232323;
+      color: #888;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+    .checkpoint-nav button:hover:not(:disabled) {
+      background: linear-gradient(90deg, #4a00e0, #8e2de2);
+      transform: translateY(-2px) scale(1.04);
+    }
+    pre {
+      background: #1f1f1f;
+      color: #a3daff;
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.95rem;
+    }
+    a {
+      color: #8e2de2;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header class="dashboard-header">
+    <div class="username" id="dashboard-username"></div>
+    <div class="site-name">LearnCode</div>
+  </header>
+  <main class="dashboard-main">
+    <h2>MongoDB Course</h2>
+    <div class="checkpoint-progress" id="checkpoint-progress"></div>
+    <div class="checkpoint-list" id="checkpoint-list"></div>
+    <div id="checkpoint-content"></div>
+    <div class="checkpoint-nav">
+      <button id="prev-checkpoint">Previous</button>
+      <button id="next-checkpoint">Next</button>
+    </div>
+  </main>
+
+  <script>
+    // User/session check
+    const user = JSON.parse(localStorage.getItem('currentUser')) || {};
+    document.getElementById('dashboard-username').textContent = user.username || '';
+    if (!user.username || user.path !== 'backend') window.location.href = 'dashboard.html';
+
+    const checkpoints = [
+      {
+        title: "What is MongoDB?",
+        content: `<p>MongoDB is a popular NoSQL database that stores data in flexible, JSON-like documents instead of tables.</p>
+                  <p>It's great for handling large amounts of unstructured or semi-structured data.</p>`
+      },
+      {
+        title: "Installing MongoDB",
+        content: `<p>You can install MongoDB locally by downloading from the <a href="https://www.mongodb.com/try/download/community" target="_blank" rel="noopener noreferrer">official website</a>.</p>
+                  <p>Alternatively, use cloud services like MongoDB Atlas for managed databases.</p>`
+      },
+      {
+        title: "MongoDB Data Model",
+        content: `<p>Data is stored in collections (similar to tables), containing documents (like rows) which are BSON (Binary JSON) objects.</p>
+                  <pre><code>{
+  _id: ObjectId("507f1f77bcf86cd799439011"),
+  name: "Alice",
+  age: 25,
+  hobbies: ["reading", "traveling"]
+}</code></pre>`
+      },
+      {
+        title: "Basic CRUD Operations",
+        content: `<p>Basic operations in MongoDB include:</p>
+                  <ul>
+                    <li><strong>Create:</strong> <code>db.collection.insertOne()</code></li>
+                    <li><strong>Read:</strong> <code>db.collection.find()</code></li>
+                    <li><strong>Update:</strong> <code>db.collection.updateOne()</code></li>
+                    <li><strong>Delete:</strong> <code>db.collection.deleteOne()</code></li>
+                  </ul>`
+      },
+      {
+        title: "Connecting to MongoDB in Node.js",
+        content: `<p>Use the official <code>mongodb</code> driver or <code>Mongoose</code> ODM library to connect MongoDB to your Node.js app.</p>
+                  <pre><code>const { MongoClient } = require('mongodb');
+const uri = 'mongodb://localhost:27017';
+const client = new MongoClient(uri);
+
+async function run() {
+  try {
+    await client.connect();
+    const database = client.db('mydb');
+    const collection = database.collection('users');
+    // perform actions here
+  } finally {
+    await client.close();
+  }
+}
+run().catch(console.dir);</code></pre>`
+      },
+      {
+        title: "Using Mongoose",
+        content: `<p>Mongoose simplifies working with MongoDB by providing schemas and models.</p>
+                  <pre><code>const mongoose = require('mongoose');
+mongoose.connect('mongodb://localhost/mydb');
+
+const userSchema = new mongoose.Schema({
+  name: String,
+  age: Number,
+  email: String
+});
+
+const User = mongoose.model('User', userSchema);
+
+const user = new User({ name: 'Alice', age: 25, email: 'alice@example.com' });
+user.save();</code></pre>`
+      },
+      {
+        title: "Querying Data",
+        content: `<p>Find documents in a collection:</p>
+                  <pre><code>User.find({ age: { $gt: 20 } }, (err, users) => {
+  if (err) console.error(err);
+  else console.log(users);
+});</code></pre>`
+      },
+      {
+        title: "Updating Data",
+        content: `<p>Update documents with Mongoose:</p>
+                  <pre><code>User.updateOne({ name: 'Alice' }, { $set: { age: 26 } }, (err) => {
+  if (err) console.error(err);
+  else console.log('User updated');
+});</code></pre>`
+      },
+      {
+        title: "Deleting Data",
+        content: `<p>Remove documents:</p>
+                  <pre><code>User.deleteOne({ name: 'Alice' }, (err) => {
+  if (err) console.error(err);
+  else console.log('User deleted');
+});</code></pre>`
+      },
+      {
+        title: "Next Steps",
+        content: `<p>You have covered the basics of MongoDB and integrating it with Node.js.</p>
+                  <p>Try building real-world projects with MongoDB and explore advanced features like indexing, aggregation, and transactions.</p>`
+      }
+    ];
+
+    const progressKey = 'mongoCheckpoint';
+    let checkpoint = parseInt(localStorage.getItem(progressKey) || '0', 10);
+
+    function saveCheckpoint(val) {
+      checkpoint = val;
+      localStorage.setItem(progressKey, checkpoint);
+      if (checkpoint >= checkpoints.length) {
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const idx = users.findIndex(u => u.email === user.email);
+        if (idx !== -1) {
+          users[idx].progress.currentLesson = Math.max(users[idx].progress.currentLesson, 4);
+          localStorage.setItem('users', JSON.stringify(users));
+          localStorage.setItem('currentUser', JSON.stringify(users[idx]));
+        }
+        window.location.href = 'dashboard.html';
+      }
+    }
+
+    function renderCheckpointList() {
+      const list = document.getElementById('checkpoint-list');
+      list.innerHTML = '';
+      checkpoints.forEach((cp, idx) => {
+        const btn = document.createElement('button');
+        btn.textContent = idx + 1;
+        if (idx === checkpoint) btn.classList.add('active');
+        if (idx < checkpoint) btn.classList.add('completed');
+        btn.disabled = idx > checkpoint;
+        btn.addEventListener('click', () => { showCheckpoint(idx); });
+        list.appendChild(btn);
+      });
+    }
+
+    function showCheckpoint(idx) {
+      checkpoint = idx;
+      localStorage.setItem(progressKey, checkpoint);
+      renderCheckpointList();
+      document.getElementById('checkpoint-progress').textContent = `Checkpoint ${idx + 1} of ${checkpoints.length}`;
+      document.getElementById('checkpoint-content').innerHTML = `<h3>${checkpoints[idx].title}</h3>${checkpoints[idx].content}`;
+      document.getElementById('prev-checkpoint').disabled = idx === 0;
+      document.getElementById('next-checkpoint').textContent = (idx === checkpoints.length - 1) ? 'Finish' : 'Next';
+    }
+
+    document.getElementById('prev-checkpoint').addEventListener('click', () => {
+      if (checkpoint > 0) showCheckpoint(checkpoint - 1);
+    });
+
+    document.getElementById('next-checkpoint').addEventListener('click', () => {
+      if (checkpoint < checkpoints.length - 1) {
+        showCheckpoint(checkpoint + 1);
+      } else {
+        saveCheckpoint(checkpoints.length);
+      }
+    });
+
+    renderCheckpointList();
+    showCheckpoint(checkpoint);
+  </script>
+</body>
+</html>

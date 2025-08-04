@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CSS Lesson - LearnCode</title>
+  <link rel="stylesheet" href="dashboard.css" />
+  <style>
+    body {
+      background: #121212;
+      color: #eee;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    header.dashboard-header {
+      background: #1b1b1b;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 1.2rem;
+      box-shadow: 0 2px 6px rgba(74,0,224,0.5);
+    }
+    .site-name {
+      color: #8e2de2;
+      font-weight: 900;
+      font-size: 1.5rem;
+    }
+    main.dashboard-main {
+      flex-grow: 1;
+      max-width: 900px;
+      margin: 2rem auto;
+      background: #181818;
+      border-radius: 10px;
+      padding: 2rem;
+      box-shadow: 0 10px 40px rgba(74,0,224,0.3);
+    }
+    h2 {
+      margin-bottom: 1.5rem;
+      color: #8e2de2;
+      font-weight: 800;
+      font-size: 2rem;
+      text-align: center;
+      user-select: none;
+    }
+    .checkpoint-progress {
+      margin: 1rem 0 2rem;
+      font-weight: 700;
+      text-align: center;
+      color: #b266ff;
+      font-size: 1.1rem;
+    }
+    .checkpoint-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .checkpoint-list button {
+      background: #232323;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.5rem 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 1.05rem;
+      transition: background 0.3s ease;
+      user-select: none;
+      box-shadow: 0 2px 6px rgba(74,0,224,0.2);
+    }
+    .checkpoint-list button.active {
+      background: #4a00e0;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 0 15px #8e2de2;
+    }
+    .checkpoint-list button.completed {
+      background: #1f4287;
+      color: #a3daff;
+      box-shadow: none;
+    }
+    .checkpoint-list button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      background: #111;
+      box-shadow: none;
+    }
+    .checkpoint-nav {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 3rem;
+    }
+    .checkpoint-nav button {
+      background: linear-gradient(90deg, #8e2de2, #4a00e0);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.8rem 2.5rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(74,0,224,0.5);
+      user-select: none;
+      transition: background 0.3s ease, transform 0.3s ease;
+      min-width: 110px;
+    }
+    .checkpoint-nav button:disabled {
+      background: #222;
+      color: #666;
+      cursor: not-allowed;
+      box-shadow: none;
+      opacity: 0.6;
+      transform: none !important;
+    }
+    .checkpoint-nav button:hover:not(:disabled) {
+      background: linear-gradient(90deg, #4a00e0, #8e2de2);
+      transform: translateY(-3px) scale(1.05);
+    }
+    #checkpoint-content {
+      background: #222;
+      padding: 1.8rem 2rem;
+      border-radius: 8px;
+      box-shadow: inset 0 0 12px #4a00e0;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #ddd;
+      user-select: text;
+      overflow-wrap: break-word;
+    }
+    #checkpoint-content pre {
+      background: #111;
+      padding: 1rem 1.5rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      box-shadow: 0 0 8px #6f42c1 inset;
+      font-family: 'Fira Mono', monospace, monospace;
+      font-size: 0.9rem;
+      margin: 1rem 0;
+    }
+    #checkpoint-content code {
+      font-family: 'Fira Mono', monospace, monospace;
+      background: #333;
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: #9cdcfe;
+      font-size: 0.9rem;
+    }
+    #checkpoint-content img {
+      max-width: 100%;
+      border-radius: 6px;
+      margin: 1rem 0;
+      box-shadow: 0 0 10px #6f42c1;
+    }
+    #checkpoint-content ul {
+      padding-left: 1.2rem;
+      margin: 1rem 0;
+      list-style-type: disc;
+      color: #ccc;
+    }
+    #checkpoint-content p {
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="dashboard-header">
+    <div class="username" id="dashboard-username"></div>
+    <div class="site-name">LearnCode</div>
+  </header>
+  <main class="dashboard-main">
+    <h2>CSS Course</h2>
+    <div class="checkpoint-progress" id="checkpoint-progress"></div>
+    <div class="checkpoint-list" id="checkpoint-list"></div>
+    <div id="checkpoint-content"></div>
+    <div class="checkpoint-nav">
+      <button id="prev-checkpoint">Previous</button>
+      <button id="next-checkpoint">Next</button>
+    </div>
+  </main>
+
+  <script>
+    // User/session check
+    const user = JSON.parse(localStorage.getItem('currentUser')) || {};
+    document.getElementById('dashboard-username').textContent = user.username || '';
+    if (!user.username || user.path !== 'frontend') window.location.href = 'dashboard.html';
+
+    // CSS lesson checkpoints (your original content)
+    const checkpoints = [
+      { title: 'Introduction to CSS', content: `<p>CSS (Cascading Style Sheets) is used to style and layout web pages. It controls colors, fonts, spacing, and more.</p><ul><li>CSS can be inline, internal, or external.</li><li>Browsers read CSS to render styles.</li></ul>` },
+      { title: 'Selectors', content: `<p>Selectors target HTML elements to apply styles. Examples: <code>p</code>, <code>.class</code>, <code>#id</code>, <code>div > p</code>.</p><pre><code>p { color: red; }
+#main { background: yellow; }
+.container > h1 { font-size: 2rem; }</code></pre>` },
+      { title: 'Colors and Units', content: `<p>CSS supports named colors, hex, rgb, hsl, and more. Units include px, em, rem, %, vh, vw.</p><pre><code>body { color: #333; background: #fafafa; }
+div { width: 50vw; height: 30vh; }</code></pre>` },
+      { title: 'Box Model', content: `<p>Every element is a box: <code>content</code>, <code>padding</code>, <code>border</code>, <code>margin</code>.</p><img src='https://developer.mozilla.org/en-US/docs/Learn/CSS/Building_blocks/The_box_model/box-model.png' alt='Box Model' style='max-width:100%;background:#fff;padding:8px;border-radius:8px;'><pre><code>div {
+  margin: 20px;
+  padding: 10px;
+  border: 2px solid #4a00e0;
+}</code></pre>` },
+      { title: 'Typography', content: `<p>Control fonts, sizes, weights, line heights, and more.</p><pre><code>h1 { font-family: 'Segoe UI', sans-serif; font-size: 2.5rem; font-weight: bold; }</code></pre>` },
+      { title: 'Layout Basics', content: `<p>Block vs inline, display property, position property, float, clear.</p><pre><code>div { display: block; }
+span { display: inline; }
+.menu { float: right; }</code></pre>` },
+      { title: 'Flexbox', content: `<p>Flexbox is a layout model for arranging items in a row or column.</p><pre><code>.container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}</code></pre>` },
+      { title: 'Grid', content: `<p>CSS Grid is a powerful 2D layout system.</p><pre><code>.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+}</code></pre>` },
+      { title: 'Responsive Design', content: `<p>Use media queries to make sites work on all devices.</p><pre><code>@media (max-width: 600px) {
+  body { font-size: 1rem; }
+}</code></pre>` },
+      { title: 'Transitions & Animations', content: `<p>CSS can animate properties and transitions.</p><pre><code>button {
+  transition: background 0.3s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}</code></pre>` },
+      { title: 'Best Practices', content: `<ul><li>Keep CSS organized and modular.</li><li>Use classes, not inline styles.</li><li>Validate your CSS.</li></ul>` }
+    ];
+
+    // Progress tracking
+    const progressKey = 'cssCheckpoint';
+    let checkpoint = parseInt(localStorage.getItem(progressKey) || '0', 10);
+    function saveCheckpoint(val) {
+      checkpoint = val;
+      localStorage.setItem(progressKey, checkpoint);
+      // Also update user progress if all checkpoints complete
+      if (checkpoint >= checkpoints.length) {
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const idx = users.findIndex(u => u.email === user.email);
+        if (idx !== -1) {
+          users[idx].progress.currentLesson = Math.max(users[idx].progress.currentLesson, 2);
+          localStorage.setItem('users', JSON.stringify(users));
+          localStorage.setItem('currentUser', JSON.stringify(users[idx]));
+        }
+        window.location.href = 'dashboard.html';
+      }
+    }
+
+    // Render checkpoint navigation
+    function renderCheckpointList() {
+      const list = document.getElementById('checkpoint-list');
+      list.innerHTML = '';
+      checkpoints.forEach((cp, idx) => {
+        const btn = document.createElement('button');
+        btn.textContent = idx + 1;
+        if (idx === checkpoint) btn.classList.add('active');
+        if (idx < checkpoint) btn.classList.add('completed');
+        btn.disabled = idx > checkpoint;
+        btn.addEventListener('click', () => { showCheckpoint(idx); });
+        list.appendChild(btn);
+      });
+    }
+
+    // Render current checkpoint
+    function showCheckpoint(idx) {
+      checkpoint = idx;
+      localStorage.setItem(progressKey, checkpoint);
+      renderCheckpointList();
+      document.getElementById('checkpoint-progress').textContent = `Checkpoint ${idx + 1} of ${checkpoints.length}`;
+      document.getElementById('checkpoint-content').innerHTML = `<h3>${checkpoints[idx].title}</h3>${checkpoints[idx].content}`;
+      document.getElementById('prev-checkpoint').disabled = idx === 0;
+      document.getElementById('next-checkpoint').textContent = (idx === checkpoints.length - 1) ? 'Finish' : 'Next';
+    }
+
+    // Navigation buttons
+    document.getElementById('prev-checkpoint').addEventListener('click', () => {
+      if (checkpoint > 0) showCheckpoint(checkpoint - 1);
+    });
+    document.getElementById('next-checkpoint').addEventListener('click', () => {
+      if (checkpoint < checkpoints.length - 1) {
+        showCheckpoint(checkpoint + 1);
+      } else {
+        saveCheckpoint(checkpoints.length);
+      }
+    });
+
+    // Initial render
+    renderCheckpointList();
+    showCheckpoint(checkpoint);
+  </script>
+</body>
+</html>

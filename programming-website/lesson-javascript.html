@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JavaScript Lesson - LearnCode</title>
+  <link rel="stylesheet" href="dashboard.css" />
+  <style>
+    body {
+      background: #121212;
+      color: #eee;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    header.dashboard-header {
+      background: #1b1b1b;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 1.2rem;
+      box-shadow: 0 2px 6px rgba(74,0,224,0.5);
+    }
+    .site-name {
+      color: #8e2de2;
+      font-weight: 900;
+      font-size: 1.5rem;
+    }
+    main.dashboard-main {
+      flex-grow: 1;
+      max-width: 900px;
+      margin: 2rem auto;
+      background: #181818;
+      border-radius: 10px;
+      padding: 2rem;
+      box-shadow: 0 10px 40px rgba(74,0,224,0.3);
+    }
+    h2 {
+      margin-bottom: 1.5rem;
+      color: #8e2de2;
+      font-weight: 800;
+      font-size: 2rem;
+      text-align: center;
+      user-select: none;
+    }
+    .checkpoint-progress {
+      margin: 1rem 0 2rem;
+      font-weight: 700;
+      text-align: center;
+      color: #b266ff;
+      font-size: 1.1rem;
+    }
+    .checkpoint-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .checkpoint-list button {
+      background: #232323;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.5rem 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 1.05rem;
+      transition: background 0.3s ease;
+      user-select: none;
+      box-shadow: 0 2px 6px rgba(74,0,224,0.2);
+    }
+    .checkpoint-list button.active {
+      background: #4a00e0;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 0 15px #8e2de2;
+    }
+    .checkpoint-list button.completed {
+      background: #1f4287;
+      color: #a3daff;
+      box-shadow: none;
+    }
+    .checkpoint-list button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      background: #111;
+      box-shadow: none;
+    }
+    .checkpoint-nav {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 3rem;
+    }
+    .checkpoint-nav button {
+      background: linear-gradient(90deg, #8e2de2, #4a00e0);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.8rem 2.5rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(74,0,224,0.5);
+      user-select: none;
+      transition: background 0.3s ease, transform 0.3s ease;
+      min-width: 110px;
+    }
+    .checkpoint-nav button:disabled {
+      background: #222;
+      color: #666;
+      cursor: not-allowed;
+      box-shadow: none;
+      opacity: 0.6;
+      transform: none !important;
+    }
+    .checkpoint-nav button:hover:not(:disabled) {
+      background: linear-gradient(90deg, #4a00e0, #8e2de2);
+      transform: translateY(-3px) scale(1.05);
+    }
+    #checkpoint-content {
+      background: #222;
+      padding: 1.8rem 2rem;
+      border-radius: 8px;
+      box-shadow: inset 0 0 12px #4a00e0;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #ddd;
+      user-select: text;
+      overflow-wrap: break-word;
+    }
+    #checkpoint-content pre {
+      background: #111;
+      padding: 1rem 1.5rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      box-shadow: 0 0 8px #6f42c1 inset;
+      font-family: 'Fira Mono', monospace, monospace;
+      font-size: 0.9rem;
+      margin: 1rem 0;
+    }
+    #checkpoint-content code {
+      font-family: 'Fira Mono', monospace, monospace;
+      background: #333;
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: #9cdcfe;
+      font-size: 0.9rem;
+    }
+    #checkpoint-content ul {
+      padding-left: 1.2rem;
+      margin: 1rem 0;
+      list-style-type: disc;
+      color: #ccc;
+    }
+    #checkpoint-content p {
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="dashboard-header">
+    <div class="username" id="dashboard-username"></div>
+    <div class="site-name">LearnCode</div>
+  </header>
+  <main class="dashboard-main">
+    <h2>JavaScript Course</h2>
+    <div class="checkpoint-progress" id="checkpoint-progress"></div>
+    <div class="checkpoint-list" id="checkpoint-list"></div>
+    <div id="checkpoint-content"></div>
+    <div class="checkpoint-nav">
+      <button id="prev-checkpoint">Previous</button>
+      <button id="next-checkpoint">Next</button>
+    </div>
+  </main>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem('currentUser')) || {};
+    document.getElementById('dashboard-username').textContent = user.username || '';
+    if (!user.username || user.path !== 'frontend') {
+      window.location.href = 'dashboard.html';
+    }
+
+    const checkpoints = [
+      { title: 'Introduction to JavaScript', content: `<p>JavaScript is the programming language of the web. It allows you to make web pages interactive and dynamic.</p><ul><li>Runs in the browser and on servers (Node.js).</li><li>Can manipulate HTML and CSS.</li></ul>` },
+      { title: 'Variables', content: `<p>Variables store data. Use <code>let</code>, <code>const</code>, or <code>var</code> (rarely).</p><pre><code>let name = 'Alice';
+const pi = 3.14;</code></pre>` },
+      { title: 'Data Types', content: `<p>JavaScript has several data types: string, number, boolean, null, undefined, object, array, symbol.</p><pre><code>let age = 25; // number
+let name = 'Bob'; // string
+let isActive = true; // boolean</code></pre>` },
+      { title: 'Operators', content: `<p>Operators perform operations: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>==</code>, <code>===</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, etc.</p><pre><code>let sum = 2 + 3;
+let isEqual = (a === b);</code></pre>` },
+      { title: 'Control Flow', content: `<p>Control the flow with <code>if</code>, <code>else</code>, <code>switch</code>, <code>for</code>, <code>while</code>, <code>break</code>, <code>continue</code>.</p><pre><code>if (age &gt; 18) {
+  // adult
+} else {
+  // minor
+}</code></pre>` },
+      { title: 'Functions', content: `<p>Functions are reusable blocks of code.</p><pre><code>function greet(name) {
+  return 'Hello, ' + name;
+}
+const add = (a, b) =&gt; a + b;</code></pre>` },
+      { title: 'Arrays', content: `<p>Arrays store lists of values.</p><pre><code>let colors = ['red', 'green', 'blue'];
+console.log(colors[0]); // 'red'</code></pre>` },
+      { title: 'Objects', content: `<p>Objects store key-value pairs.</p><pre><code>let user = { name: 'Alice', age: 25 };
+console.log(user.name);</code></pre>` },
+      { title: 'DOM Manipulation', content: `<p>JavaScript can change HTML and CSS using the DOM (Document Object Model).</p><pre><code>document.getElementById('myDiv').textContent = 'Hello!';</code></pre>` },
+      { title: 'Events', content: `<p>Respond to user actions with events.</p><pre><code>button.addEventListener('click', function() {
+  alert('Clicked!');
+});</code></pre>` },
+      { title: 'ES6+ Features', content: `<p>Modern JS includes arrow functions, let/const, template literals, destructuring, modules, etc.</p><pre><code>const greet = name =&gt; \`Hello, \${name}\`;
+const [a, b] = [1, 2];</code></pre>` },
+      { title: 'Best Practices', content: `<ul><li>Use <code>let</code> and <code>const</code>.</li><li>Write readable code.</li><li>Comment your code.</li><li>Test and debug.</li></ul>` }
+    ];
+
+    const progressKey = 'javascriptCheckpoint';
+    let checkpoint = parseInt(localStorage.getItem(progressKey) || '0', 10);
+
+    function saveCheckpoint(val) {
+      checkpoint = val;
+      localStorage.setItem(progressKey, checkpoint);
+
+      if (checkpoint >= checkpoints.length) {
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const idx = users.findIndex(u => u.email === user.email);
+        const frontendLessons = ["HTML", "CSS", "JavaScript", "React.js"];
+        const lessonIndex = frontendLessons.findIndex(l => l.toLowerCase() === 'javascript');
+
+        if (idx !== -1 && lessonIndex !== -1) {
+          users[idx].progress.currentLesson = Math.max(users[idx].progress.currentLesson, lessonIndex + 1);
+          localStorage.setItem('users', JSON.stringify(users));
+          localStorage.setItem('currentUser', JSON.stringify(users[idx]));
+        }
+
+        window.location.href = 'dashboard.html';
+      }
+    }
+
+    function renderCheckpointList() {
+      const list = document.getElementById('checkpoint-list');
+      list.innerHTML = '';
+      checkpoints.forEach((cp, idx) => {
+        const btn = document.createElement('button');
+        btn.textContent = idx + 1;
+        if (idx === checkpoint) btn.classList.add('active');
+        if (idx < checkpoint) btn.classList.add('completed');
+        btn.disabled = idx > checkpoint;
+        btn.addEventListener('click', () => showCheckpoint(idx));
+        list.appendChild(btn);
+      });
+    }
+
+    function showCheckpoint(idx) {
+      checkpoint = idx;
+      localStorage.setItem(progressKey, checkpoint);
+      renderCheckpointList();
+      document.getElementById('checkpoint-progress').textContent = `Checkpoint ${idx + 1} of ${checkpoints.length}`;
+      document.getElementById('checkpoint-content').innerHTML = `<h3>${checkpoints[idx].title}</h3>${checkpoints[idx].content}`;
+      document.getElementById('prev-checkpoint').disabled = idx === 0;
+      document.getElementById('next-checkpoint').textContent = (idx === checkpoints.length - 1) ? 'Finish' : 'Next';
+    }
+
+    document.getElementById('prev-checkpoint').addEventListener('click', () => {
+      if (checkpoint > 0) showCheckpoint(checkpoint - 1);
+    });
+
+    document.getElementById('next-checkpoint').addEventListener('click', () => {
+      if (checkpoint < checkpoints.length - 1) {
+        showCheckpoint(checkpoint + 1);
+      } else {
+        saveCheckpoint(checkpoints.length);
+      }
+    });
+
+    renderCheckpointList();
+    showCheckpoint(checkpoint);
+  </script>
+</body>
+</html>

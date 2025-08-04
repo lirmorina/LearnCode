@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Learn MySQL - LearnCode</title>
+  <link rel="stylesheet" href="dashboard.css" />
+  <style>
+    .checkpoint-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2rem;
+    }
+    .checkpoint-progress {
+      margin: 1.5rem 0;
+      text-align: center;
+      color: #8e2de2;
+      font-weight: bold;
+    }
+    .checkpoint-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .checkpoint-list button {
+      background: #232323;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 0.4rem 1rem;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .checkpoint-list button.active {
+      background: #4a00e0;
+      color: #fff;
+      font-weight: bold;
+    }
+    .checkpoint-list button.completed {
+      background: #1f4287;
+      color: #a3daff;
+    }
+    .checkpoint-nav button {
+      background: linear-gradient(90deg, #8e2de2, #4a00e0);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.7rem 2.2rem;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(74,0,224,0.08);
+      transition: background 0.2s, transform 0.2s;
+      margin: 0 0.5rem;
+    }
+    .checkpoint-nav button:disabled {
+      background: #232323;
+      color: #888;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+    .checkpoint-nav button:hover:not(:disabled) {
+      background: linear-gradient(90deg, #4a00e0, #8e2de2);
+      transform: translateY(-2px) scale(1.04);
+    }
+    pre {
+      background: #1f1f1f;
+      color: #a3daff;
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="dashboard-header">
+    <div class="username" id="dashboard-username"></div>
+    <div class="site-name">LearnCode</div>
+  </header>
+  <main class="dashboard-main">
+    <h2>MySQL Course</h2>
+    <div class="checkpoint-progress" id="checkpoint-progress"></div>
+    <div class="checkpoint-list" id="checkpoint-list"></div>
+    <div id="checkpoint-content"></div>
+    <div class="checkpoint-nav">
+      <button id="prev-checkpoint">Previous</button>
+      <button id="next-checkpoint">Next</button>
+    </div>
+  </main>
+
+  <script>
+    // User/session check
+    const user = JSON.parse(localStorage.getItem('currentUser')) || {};
+    document.getElementById('dashboard-username').textContent = user.username || '';
+    if (!user.username || user.path !== 'backend') window.location.href = 'dashboard.html';
+
+    const checkpoints = [
+      {
+        title: "What is MySQL?",
+        content: `<p>MySQL is an open-source relational database management system (RDBMS) that stores data in tables with rows and columns.</p>
+                  <p>It's widely used for web applications to manage data efficiently.</p>`
+      },
+      {
+        title: "Installing MySQL",
+        content: `<p>Download and install MySQL from <a href="https://dev.mysql.com/downloads/mysql/" target="_blank" rel="noopener">https://dev.mysql.com/downloads/mysql/</a>.</p>
+                  <p>After installation, you can use the <code>mysql</code> command-line client to interact with your database.</p>`
+      },
+      {
+        title: "Connecting to MySQL",
+        content: `<p>Open your terminal and type:</p>
+                  <pre><code>mysql -u root -p</code></pre>
+                  <p>Enter your password to access the MySQL shell.</p>`
+      },
+      {
+        title: "Creating a Database and Table",
+        content: `<p>Create a new database:</p>
+                  <pre><code>CREATE DATABASE learncode;</code></pre>
+                  <p>Use the database:</p>
+                  <pre><code>USE learncode;</code></pre>
+                  <p>Create a table:</p>
+                  <pre><code>CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL,
+  email VARCHAR(100),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);</code></pre>`
+      },
+      {
+        title: "Inserting Data",
+        content: `<p>Insert data into the users table:</p>
+                  <pre><code>INSERT INTO users (username, email) VALUES ('alice', 'alice@example.com');
+INSERT INTO users (username, email) VALUES ('bob', 'bob@example.com');</code></pre>`
+      },
+      {
+        title: "Querying Data",
+        content: `<p>Retrieve data with a SELECT query:</p>
+                  <pre><code>SELECT * FROM users;</code></pre>
+                  <p>You can filter with WHERE:</p>
+                  <pre><code>SELECT * FROM users WHERE username = 'alice';</code></pre>`
+      },
+      {
+        title: "Updating and Deleting Data",
+        content: `<p>Update user email:</p>
+                  <pre><code>UPDATE users SET email = 'newalice@example.com' WHERE username = 'alice';</code></pre>
+                  <p>Delete a user:</p>
+                  <pre><code>DELETE FROM users WHERE username = 'bob';</code></pre>`
+      },
+      {
+        title: "Data Types and Constraints",
+        content: `<p>Common MySQL data types:</p>
+                  <ul>
+                    <li><code>INT</code> - Integer numbers</li>
+                    <li><code>VARCHAR(n)</code> - Variable length strings</li>
+                    <li><code>TEXT</code> - Long text</li>
+                    <li><code>TIMESTAMP</code> - Date and time</li>
+                  </ul>
+                  <p>Constraints like <code>PRIMARY KEY</code> and <code>NOT NULL</code> ensure data integrity.</p>`
+      },
+      {
+        title: "Basic Joins",
+        content: `<p>Joins combine rows from two or more tables.</p>
+                  <p>Example of INNER JOIN:</p>
+                  <pre><code>SELECT users.username, orders.id 
+FROM users
+INNER JOIN orders ON users.id = orders.user_id;</code></pre>`
+      },
+      {
+        title: "Next Steps",
+        content: `<p>You have learned the basics of MySQL!</p>
+                  <p>Next, practice complex queries, learn indexing, and connect MySQL with backend languages like Node.js.</p>`
+      }
+    ];
+
+    const progressKey = 'mysqlCheckpoint';
+    let checkpoint = parseInt(localStorage.getItem(progressKey) || '0', 10);
+
+    function saveCheckpoint(val) {
+      checkpoint = val;
+      localStorage.setItem(progressKey, checkpoint);
+      if (checkpoint >= checkpoints.length) {
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const idx = users.findIndex(u => u.email === user.email);
+        if (idx !== -1) {
+          users[idx].progress.currentLesson = Math.max(users[idx].progress.currentLesson, 2);
+          localStorage.setItem('users', JSON.stringify(users));
+          localStorage.setItem('currentUser', JSON.stringify(users[idx]));
+        }
+        window.location.href = 'dashboard.html';
+      }
+    }
+
+    function renderCheckpointList() {
+      const list = document.getElementById('checkpoint-list');
+      list.innerHTML = '';
+      checkpoints.forEach((cp, idx) => {
+        const btn = document.createElement('button');
+        btn.textContent = idx + 1;
+        if (idx === checkpoint) btn.classList.add('active');
+        if (idx < checkpoint) btn.classList.add('completed');
+        btn.disabled = idx > checkpoint;
+        btn.addEventListener('click', () => { showCheckpoint(idx); });
+        list.appendChild(btn);
+      });
+    }
+
+    function showCheckpoint(idx) {
+      checkpoint = idx;
+      localStorage.setItem(progressKey, checkpoint);
+      renderCheckpointList();
+      document.getElementById('checkpoint-progress').textContent = `Checkpoint ${idx + 1} of ${checkpoints.length}`;
+      document.getElementById('checkpoint-content').innerHTML = `<h3>${checkpoints[idx].title}</h3>${checkpoints[idx].content}`;
+      document.getElementById('prev-checkpoint').disabled = idx === 0;
+      document.getElementById('next-checkpoint').textContent = (idx === checkpoints.length - 1) ? 'Finish' : 'Next';
+    }
+
+    document.getElementById('prev-checkpoint').addEventListener('click', () => {
+      if (checkpoint > 0) showCheckpoint(checkpoint - 1);
+    });
+
+    document.getElementById('next-checkpoint').addEventListener('click', () => {
+      if (checkpoint < checkpoints.length - 1) {
+        showCheckpoint(checkpoint + 1);
+      } else {
+        saveCheckpoint(checkpoints.length);
+      }
+    });
+
+    renderCheckpointList();
+    showCheckpoint(checkpoint);
+  </script>
+</body>
+</html>

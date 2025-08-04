@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - LearnCode</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <header class="dashboard-header">
+    <div class="username" id="dashboard-username"></div>
+    <div class="site-name">LearnCode</div>
+  </header>
+
+  <main class="dashboard-main">
+    <h2 id="dashboard-path-title"></h2>
+    <ul class="lesson-list" id="lesson-list"></ul>
+  </main>
+
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <span class="close-modal" id="close-modal">&times;</span>
+      <div class="progress-circle-container">
+        <svg class="progress-circle" width="100" height="100">
+          <circle cx="50" cy="50" r="45" stroke="#232323" stroke-width="10" fill="none" />
+          <circle id="progress-bar" cx="50" cy="50" r="45" stroke="#8e2de2" stroke-width="10" fill="none" />
+        </svg>
+        <div class="progress-percent" id="progress-percent">0%</div>
+      </div>
+      <div class="current-lesson" id="current-lesson"></div>
+      <button class="delete-account-btn" id="delete-account-btn">Delete Account</button>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
